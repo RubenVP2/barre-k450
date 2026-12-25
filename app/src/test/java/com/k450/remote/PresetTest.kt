@@ -35,7 +35,7 @@ class PresetTest {
     @Test fun `les presets personnels survivent au redemarrage`() {
         val app = RuntimeEnvironment.getApplication()
         val vm = RemoteViewModel(app)
-        vm.mode(SoundMode.MOVIE); vm.woofer(5); vm.eq(6, -3)
+        vm.mode(SoundMode.MOVIE); vm.woofer(5); vm.eq(listOf(0, 0, 0, 0, 0, 0, -3))
         vm.savePreset(" Salon ")
         vm.woofer(-1)
         vm.savePreset("Salon")

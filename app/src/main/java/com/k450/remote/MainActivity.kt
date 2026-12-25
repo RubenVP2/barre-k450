@@ -3,10 +3,12 @@ package com.k450.remote
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -25,14 +27,15 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        val bars = SystemBarStyle.dark(Color.TRANSPARENT)
+        enableEdgeToEdge(bars, bars)
         if (savedInstanceState == null) openIdSet.value = intent?.action == ACTION_IDSET
         setContent {
             val state by vm.state.collectAsStateWithLifecycle()
-            var tab by rememberSaveable { mutableStateOf(Tab.REMOTE) }
+            var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
             LaunchedEffect(openIdSet.value) {
                 if (openIdSet.value) {
-                    tab = Tab.IDSET
+                    screen = Screen.IDSET
                     openIdSet.value = false
                 }
             }
@@ -42,18 +45,18 @@ class MainActivity : ComponentActivity() {
             K450Theme {
                 RemoteApp(
                     state = state,
-                    tab = tab,
-                    onTab = { tab = it },
+                    screen = screen,
+                    go = { screen = it },
                     actions = Actions(
                         power = vm::power, mute = vm::mute,
-                        volumeUp = vm::volumeUp, volumeDown = vm::volumeDown,
+                        volumeUp = vm::volumeUp, volumeDown = vm::volumeDown, volumeTo = vm::volumeTo,
                         nextSource = vm::nextSource, source = vm::source,
                         playPause = vm::playPause, next = vm::next, previous = vm::previous,
                         surround = vm::surround, mode = vm::mode, cycleMode = vm::cycleMode,
                         woofer = vm::woofer, wooferStep = vm::wooferStep,
                         eq = vm::eq, eqReset = vm::eqReset,
                         applyPreset = vm::applyPreset, savePreset = vm::savePreset, deletePreset = vm::deletePreset,
-                        startIdSet = vm::startIdSet, cancelIdSet = vm::cancelIdSet,
+                        startIdSet = vm::startIdSet, cancelIdSet = vm::cancelIdSet, idSetNext = vm::idSetNext,
                         idSetResult = vm::idSetResult, idSetReset = vm::idSetReset,
                         useAudioAdapter = vm::useAudioAdapter,
                         connect = { vm.connect(it) }, disconnect = vm::disconnect,

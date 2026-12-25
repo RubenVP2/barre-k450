@@ -19,13 +19,24 @@ enum class IrSource { NONE, BUILT_IN, AUDIO }
 
 sealed interface IdSet {
     data object Ready : IdSet
+    /** Compte à rebours annulable : un appui par mégarde n'éteint pas la barre. */
+    data class Arming(val seconds: Int) : IdSet
     data object TurningOff : IdSet
     data class Holding(val progress: Float) : IdSet
     data object PoweringOn : IdSet
+    /** Téléphone sans infrarouge : la personne tient Muet sur la télécommande Samsung. */
+    data object ManualHold : IdSet
+    data object ManualPower : IdSet
     data object Confirm : IdSet
     data object Linked : IdSet
     data object Failed : IdSet
 }
+
+val IdSet.isRunning
+    get() = this is IdSet.Arming || this is IdSet.TurningOff || this is IdSet.Holding || this is IdSet.PoweringOn
+
+/** Volume maximal de la barre, lu dans son firmware. */
+const val MAX_VOLUME = 50
 
 data class UiState(
     val link: Link = Link.OFFLINE,
@@ -54,7 +65,12 @@ class RemoteViewModel(private val app: Application) : AndroidViewModel(app) {
     private val irBusy = Mutex()
     private var connectJob: Job? = null
     private var idSetJob: Job? = null
-    private var presetJob: Job? = null
+    private var volumeJob: Job? = null
+    private var volumeTarget = 0
+
+    /** Réglages de son à envoyer : 0 = mode, 1 = caisson, 2 à 8 = bandes de l'égaliseur. */
+    private val pendingSound = sortedSetOf<Int>()
+    private var soundJob: Job? = null
 
     private val _state = MutableStateFlow(
         UiState(
@@ -70,7 +86,8 @@ class RemoteViewModel(private val app: Application) : AndroidViewModel(app) {
         onEvent = { e ->
             _state.update {
                 when (e) {
-                    is BtEvent.Volume -> it.copy(volume = e.level)
+                    // Pendant un glissé, les volumes intermédiaires feraient reculer la ligne.
+                    is BtEvent.Volume -> if (volumeJob?.isActive == true) it else it.copy(volume = e.level)
                     is BtEvent.Mute -> it.copy(muted = e.on)
                     is BtEvent.SourceChanged -> it.copy(source = e.source)
                     BtEvent.PoweredOff -> it
@@ -126,6 +143,7 @@ class RemoteViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun disconnect() {
         connectJob?.cancel()
+        volumeJob?.cancel()
         bt.close()
         _state.update { it.offline() }
     }
@@ -168,8 +186,42 @@ class RemoteViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun power() = send(BtCommands.power, IrKey.POWER)
     fun mute() = send(BtCommands.mute, IrKey.MUTE)
-    fun volumeUp() = send(BtCommands.volumeUp, IrKey.VOL_UP)
-    fun volumeDown() = send(BtCommands.volumeDown, IrKey.VOL_DOWN)
+    fun volumeUp() = volumeStep(1, BtCommands.volumeUp, IrKey.VOL_UP)
+    fun volumeDown() = volumeStep(-1, BtCommands.volumeDown, IrKey.VOL_DOWN)
+
+    private fun volumeStep(delta: Int, command: ByteArray, key: IrKey) {
+        val s = _state.value
+        if (s.link == Link.CONNECTED && s.volume != null) volumeTo(s.volume + delta) else send(command, key)
+    }
+
+    /** La barre ne connaît que « plus » et « moins » : on avance cran par cran jusqu'à la cible. */
+    fun volumeTo(level: Int) {
+        val s = _state.value
+        if (s.link != Link.CONNECTED || s.volume == null) return
+        volumeTarget = level.coerceIn(0, MAX_VOLUME)
+        _state.update { it.copy(volume = volumeTarget, muted = false) }
+        if (volumeJob?.isActive == true) return
+        volumeJob = viewModelScope.launch {
+            var sent: Int = s.volume
+            while (sent != volumeTarget) {
+                val up = volumeTarget > sent
+                if (!bt.send(if (up) BtCommands.volumeUp else BtCommands.volumeDown)) {
+                    say("Volume non envoyé : liaison Bluetooth perdue.")
+                    return@launch
+                }
+                sent += if (up) 1 else -1
+                delay(VOLUME_STEP_MS)
+            }
+        }.also { job ->
+            // La barre a le dernier mot sur le volume réel.
+            job.invokeOnCompletion { cause ->
+                if (cause == null) viewModelScope.launch {
+                    delay(300)
+                    if (volumeJob?.isActive != true) bt.send(BtCommands.askVolume)
+                }
+            }
+        }
+    }
     fun nextSource() = send(BtCommands.nextSource, IrKey.SOURCE)
     fun playPause() = send(BtCommands.playPause, IrKey.PLAY_PAUSE)
     fun next() = send(BtCommands.next, IrKey.NEXT)
@@ -181,12 +233,12 @@ class RemoteViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun mode(m: SoundMode) {
         _state.update { it.copy(mode = m) }
-        send(BtCommands.soundMode(m), null)
+        push(MODE)
     }
 
     fun woofer(level: Int) {
         setWoofer(level)
-        send(BtCommands.woofer(level), null)
+        push(WOOFER)
     }
 
     private fun setWoofer(level: Int) {
@@ -194,38 +246,49 @@ class RemoteViewModel(private val app: Application) : AndroidViewModel(app) {
         prefs.edit().putInt("woofer", level).apply()
     }
 
-    fun eq(band: Int, gain: Int) {
-        setEq(_state.value.eq.toMutableList().also { it[band] = gain })
-        send(BtCommands.eq(band, gain), null)
+    fun eq(values: List<Int>) {
+        val before = _state.value.eq
+        setEq(values)
+        push(*values.indices.filter { values[it] != before[it] }.map { BAND + it }.toIntArray())
     }
 
     fun eqReset() {
         setEq(List(7) { 0 })
-        send(BtCommands.eqReset, null)
+        push(*IntArray(7) { BAND + it })
     }
 
-    /**
-     * Mode d'abord, puis caisson et bandes, espacés : la file de commandes de la barre est courte.
-     * Les valeurs sont relues à chaque envoi, pour qu'un curseur bougé entre-temps l'emporte.
-     */
     fun applyPreset(p: Preset) {
         if (_state.value.link != Link.CONNECTED) return
-        presetJob?.cancel()
         _state.update { it.copy(mode = p.mode, preset = p.name) }
         setWoofer(p.woofer)
         setEq(p.eq)
-        presetJob = viewModelScope.launch {
-            val commands = buildList<() -> ByteArray> {
-                add { BtCommands.soundMode(_state.value.mode ?: p.mode) }
-                add { BtCommands.woofer(_state.value.woofer) }
-                repeat(7) { band -> add { BtCommands.eq(band, _state.value.eq[band]) } }
-            }
-            commands.forEachIndexed { i, command ->
-                if (!bt.send(command())) {
-                    say("Preset non appliqué en entier : liaison Bluetooth perdue.")
+        push(MODE, WOOFER, *IntArray(7) { BAND + it })
+    }
+
+    /**
+     * Envoi espacé, car la file de commandes de la barre est courte : mode, caisson, puis bandes.
+     * Chaque valeur est lue au moment de l'envoi, la dernière demandée l'emporte donc toujours.
+     */
+    private fun push(vararg keys: Int) {
+        if (_state.value.link != Link.CONNECTED) return
+        pendingSound += keys.toList()
+        if (soundJob?.isActive == true) return
+        soundJob = viewModelScope.launch {
+            while (pendingSound.isNotEmpty()) {
+                val key = pendingSound.first()
+                pendingSound -= key
+                val s = _state.value
+                val command = when (key) {
+                    MODE -> s.mode?.let(BtCommands::soundMode) ?: continue
+                    WOOFER -> BtCommands.woofer(s.woofer)
+                    else -> BtCommands.eq(key - BAND, s.eq[key - BAND])
+                }
+                if (!bt.send(command)) {
+                    pendingSound.clear()
+                    say("Réglage non envoyé en entier : liaison Bluetooth perdue.")
                     return@launch
                 }
-                delay(if (i == 0) 400L else 120L)
+                delay(if (key == MODE) 400L else 120L)
             }
         }
     }
@@ -264,18 +327,16 @@ class RemoteViewModel(private val app: Application) : AndroidViewModel(app) {
      * puis mise en marche pendant que la LED du caisson clignote.
      */
     fun startIdSet() {
-        if (idSetJob?.isActive == true || _state.value.ir == IrSource.NONE) return
+        if (idSetJob?.isActive == true) return
+        if (_state.value.ir == IrSource.NONE) return startManualIdSet()
         idSetJob = viewModelScope.launch {
+            for (n in ARMING_SECONDS downTo 1) {
+                step(IdSet.Arming(n))
+                delay(1000)
+            }
             irBusy.lock()
             try {
-                if (_state.value.link == Link.CONNECTED) {
-                    // Liaison Bluetooth active = barre allumée : on l'éteint d'abord.
-                    step(IdSet.TurningOff)
-                    bt.send(BtCommands.power)
-                    delay(1500)
-                    disconnect()
-                    delay(4500)
-                }
+                turnOffIfConnected()
                 step(IdSet.Holding(0f))
                 irSend(IrKey.MUTE, IrFrames.HOLD_FRAMES) { step(IdSet.Holding(it)) }
                 step(IdSet.PoweringOn)
@@ -294,13 +355,44 @@ class RemoteViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Sans infrarouge, l'app éteint la barre si elle le peut, puis guide geste par geste. */
+    private fun startManualIdSet() {
+        idSetJob = viewModelScope.launch {
+            turnOffIfConnected()
+            step(IdSet.ManualHold)
+        }
+    }
+
+    /** Liaison Bluetooth active = barre allumée, alors que l'ID SET exige la veille. */
+    private suspend fun turnOffIfConnected() {
+        if (_state.value.link != Link.CONNECTED) return
+        step(IdSet.TurningOff)
+        bt.send(BtCommands.power)
+        delay(1500)
+        disconnect()
+        delay(4500)
+    }
+
+    fun idSetNext() = step(if (_state.value.idSet == IdSet.ManualHold) IdSet.ManualPower else IdSet.Confirm)
+
     fun cancelIdSet() {
         idSetJob?.cancel()
         step(IdSet.Ready)
     }
 
     fun idSetResult(linked: Boolean) = step(if (linked) IdSet.Linked else IdSet.Failed)
-    fun idSetReset() = step(IdSet.Ready)
+    fun idSetReset() {
+        step(IdSet.Ready)
+        refresh()
+    }
 
     override fun onCleared() = bt.close()
+
+    private companion object {
+        const val MODE = 0
+        const val WOOFER = 1
+        const val BAND = 2
+        const val VOLUME_STEP_MS = 90L
+        const val ARMING_SECONDS = 3
+    }
 }

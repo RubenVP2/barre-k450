@@ -14,8 +14,8 @@ android {
         applicationId = "com.k450.remote"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "2.0"
     }
     // La clé de publication reste hors du dépôt : voir « Signature » dans le README.
     val signing = rootProject.file("signing.properties").takeIf { it.exists() }
@@ -42,7 +42,10 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
-    testOptions { unitTests.isIncludeAndroidResources = true }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all { it.maxParallelForks = 3 }
+    }
 }
 
 dependencies {

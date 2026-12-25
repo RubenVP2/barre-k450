@@ -2,5 +2,5 @@
     <style name="Theme.K450" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/ic_bg</item>
     </style>
-    <color name="ic_bg">#101418</color>
+    <color name="ic_bg">#3D0A20</color>
 </resources>

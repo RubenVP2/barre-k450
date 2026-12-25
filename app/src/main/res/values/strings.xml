@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Barre K450</string>
+    <string name="shortcut_idset">ID SET</string>
+    <string name="shortcut_idset_long">Jumeler le caisson (ID SET)</string>
+</resources>

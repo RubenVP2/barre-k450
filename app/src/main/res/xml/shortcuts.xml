@@ -1,0 +1,13 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="idset"
+        android:shortcutLongLabel="@string/shortcut_idset_long"
+        android:shortcutShortLabel="@string/shortcut_idset">
+        <intent
+            android:action="com.k450.remote.IDSET"
+            android:targetClass="com.k450.remote.MainActivity"
+            android:targetPackage="com.k450.remote" />
+    </shortcut>
+</shortcuts>

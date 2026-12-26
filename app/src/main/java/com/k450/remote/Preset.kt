@@ -1,5 +1,6 @@
 package com.k450.remote
 
+import androidx.annotation.StringRes
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -11,6 +12,8 @@ data class Preset(
     val woofer: Int,
     val eq: List<Int>,
     val custom: Boolean = false,
+    /** Nom traduit d'un preset fourni ; `name` n'est alors que son identifiant. */
+    @StringRes val label: Int? = null,
 ) {
     init {
         require(name.isNotBlank())
@@ -24,23 +27,29 @@ data class Preset(
 object Presets {
     const val MAX_NAME = 24
 
-    /** Bandes : 150, 300, 600 Hz, 1,2, 2,5, 5, 10 kHz. */
+    /**
+     * Bandes : 150, 300, 600 Hz, 1,2, 2,5, 5, 10 kHz.
+     *
+     * Le mode sonore a déjà son égaliseur, auquel ces valeurs s'ajoutent (voir docs/PROTOCOL.md) :
+     * on corrige donc peu, et les basses viennent du caisson plutôt que de la bande 150 Hz.
+     */
     val builtIn = listOf(
-        Preset("Film", SoundMode.MOVIE, 2, listOf(1, 0, 0, 0, 1, 1, 1)),
-        Preset("Séries et dialogues", SoundMode.VOICE, -2, listOf(-2, -1, 0, 2, 3, 2, 0)),
-        Preset("Match", SoundMode.SPORTS, 0, listOf(0, -1, 0, 1, 2, 1, 1)),
-        Preset("Jeux vidéo", SoundMode.STANDARD, 2, listOf(1, 0, 0, 1, 2, 2, 1)),
-        Preset("Rap et électro", SoundMode.MUSIC, 4, listOf(3, 1, -1, 0, 0, 1, 2)),
-        Preset("Pop et rock", SoundMode.MUSIC, 2, listOf(2, 1, -1, 0, 1, 2, 2)),
-        Preset("Jazz et classique", SoundMode.STANDARD, 0, listOf(0, 0, 0, 0, 0, 1, 1)),
-        Preset("Podcast et radio", SoundMode.VOICE, -4, listOf(-3, -1, 0, 2, 2, 1, 0)),
-        Preset("Soirée discrète", SoundMode.NIGHT, -4, listOf(-2, -1, 0, 1, 2, 1, 0)),
+        Preset("builtin.movie", SoundMode.MOVIE, 1, listOf(-1, -1, 0, 0, 1, 0, -1), label = R.string.preset_movie),
+        Preset("builtin.dialogue", SoundMode.VOICE, -2, listOf(0, -1, 0, 1, 2, 1, 0), label = R.string.preset_dialogue),
+        Preset("builtin.match", SoundMode.SPORTS, 0, listOf(0, -1, 0, 1, 1, 0, 0), label = R.string.preset_match),
+        Preset("builtin.games", SoundMode.STANDARD, 2, listOf(0, -1, 0, 0, 1, 1, 0), label = R.string.preset_games),
+        Preset("builtin.rap", SoundMode.STANDARD, 4, listOf(0, -1, -1, 0, 0, 0, 1), label = R.string.preset_rap),
+        Preset("builtin.rock", SoundMode.MUSIC, 1, listOf(0, 0, 0, -1, -1, 0, 1), label = R.string.preset_rock),
+        Preset("builtin.jazz", SoundMode.STANDARD, 0, listOf(0, 0, 0, 0, 0, 0, 0), label = R.string.preset_jazz),
+        Preset("builtin.podcast", SoundMode.VOICE, -4, listOf(0, 0, 0, 1, 1, 0, 0), label = R.string.preset_podcast),
+        Preset("builtin.quiet", SoundMode.NIGHT, -3, listOf(0, 0, 0, 0, 1, 0, 0), label = R.string.preset_quiet),
     )
 
     /** Message d'erreur, ou null si le nom convient. */
-    fun nameError(name: String, custom: List<Preset>): String? = when {
-        name.isBlank() -> "Donnez un nom au preset."
-        (builtIn + custom).any { it.name.equals(name.trim(), ignoreCase = true) } -> "Ce nom est déjà pris."
+    @StringRes
+    fun nameError(name: String, taken: List<String>): Int? = when {
+        name.isBlank() -> R.string.error_name_blank
+        taken.any { it.equals(name.trim(), ignoreCase = true) } -> R.string.error_name_taken
         else -> null
     }
 

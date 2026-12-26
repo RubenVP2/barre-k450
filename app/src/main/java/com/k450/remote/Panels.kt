@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -38,10 +40,12 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 private const val WOOFER_OFF = -12
-private val Bands = listOf("150", "300", "600", "1,2k", "2,5k", "5k", "10k")
-private val BandNames = listOf("150 Hz", "300 Hz", "600 Hz", "1,2 kHz", "2,5 kHz", "5 kHz", "10 kHz")
 
 private fun signed(v: Int) = if (v > 0) "+$v" else if (v < 0) "−${-v}" else "0"
+
+/** Nom affiché : traduit pour un preset fourni, tel quel pour un preset personnel. */
+@Composable
+fun Preset.title() = label?.let { stringResource(it) } ?: name
 
 /** Réglage à crans annoncé et modifiable par TalkBack. */
 fun Modifier.adjustable(name: String, value: Int, range: IntRange, onSet: (Int) -> Unit) = semantics {
@@ -58,7 +62,7 @@ fun Modifier.adjustable(name: String, value: Int, range: IntRange, onSet: (Int) 
 
 /** Grille de cases séparées par des filets ; une dernière case seule prend toute la largeur. */
 @Composable
-private fun <T> TileGrid(items: List<T>, columns: Int, minHeight: Dp, style: TextStyle, tile: (T) -> Tile) {
+private fun <T> TileGrid(items: List<T>, columns: Int, minHeight: Dp, style: TextStyle, tile: @Composable (T) -> Tile) {
     // Textes très agrandis : une colonne de moins, pour ne pas couper les mots.
     val cols = if (LocalDensity.current.fontScale > 1.3f) maxOf(1, columns - 1) else columns
     Column(Modifier.fillMaxWidth().background(Rule), verticalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -108,26 +112,26 @@ fun ColumnScope.SourcePanel(state: UiState, a: Actions, onDone: () -> Unit) {
     Column(Modifier.verticalScroll(rememberScrollState())) {
         if (state.canControl) {
             TileGrid(Source.entries, 2, 68.dp, MaterialTheme.typography.titleLarge) { s ->
-                Tile(s.label, state.source == s, connected || s.ir != null) { a.source(s); onDone() }
+                Tile(stringResource(s.label), state.source == s, connected || s.ir != null) { a.source(s); onDone() }
             }
         }
-        Heading("Connexion Bluetooth")
+        Heading(stringResource(R.string.bluetooth_connection))
         when {
             state.needsPermission -> {
-                Note("L'app a besoin de l'autorisation « Appareils à proximité » pour parler à la barre.")
-                TextRow("Autoriser", a.askPermission)
+                Note(stringResource(R.string.permission_needed))
+                TextRow(stringResource(R.string.allow), a.askPermission)
             }
-            connected -> TextRow("Déconnecter la barre") { a.disconnect(); onDone() }
-            state.link == Link.CONNECTING -> Note("Connexion en cours…")
+            connected -> TextRow(stringResource(R.string.disconnect)) { a.disconnect(); onDone() }
+            state.link == Link.CONNECTING -> Note(stringResource(R.string.connecting))
             else -> {
                 Note(
-                    if (state.devices.isEmpty()) "Mettez la barre sur la source BT, puis associez-la dans les réglages Bluetooth du téléphone."
-                    else "La barre doit être allumée. Son nom commence par « [AV] Samsung Soundbar »."
+                    if (state.devices.isEmpty()) stringResource(R.string.pair_first)
+                    else stringResource(R.string.pick_device)
                 )
                 if (state.devices.isNotEmpty()) TileGrid(state.devices, 1, 60.dp, MaterialTheme.typography.bodyLarge) { d ->
                     Tile(d.name) { a.connect(d.address); onDone() }
                 }
-                TextRow("Ouvrir les réglages Bluetooth", a.openBluetooth)
+                TextRow(stringResource(R.string.open_bluetooth), a.openBluetooth)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -144,33 +148,33 @@ fun ColumnScope.SoundPanel(state: UiState, a: Actions) {
     Equalizer(state.eq, a.eq)
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
         val name = MaterialTheme.typography.titleMedium
-        fun tile(p: Preset) = Tile(p.name, state.preset == p.name && p.matches(state)) { a.applyPreset(p) }
-        TileGrid(Presets.builtIn, 2, 58.dp, name, ::tile)
-        Heading("Mes presets")
-        if (state.customPresets.isNotEmpty()) TileGrid(state.customPresets, 2, 58.dp, name, ::tile)
-        if (mine != null && !mine.matches(state)) TextRow("Mettre à jour « ${mine.name} »") { a.savePreset(mine.name) }
+        @Composable fun tile(p: Preset) = Tile(p.title(), state.preset == p.name && p.matches(state)) { a.applyPreset(p) }
+        TileGrid(Presets.builtIn, 2, 58.dp, name) { tile(it) }
+        Heading(stringResource(R.string.my_presets))
+        if (state.customPresets.isNotEmpty()) TileGrid(state.customPresets, 2, 58.dp, name) { tile(it) }
+        if (mine != null && !mine.matches(state)) TextRow(stringResource(R.string.preset_update, mine.name)) { a.savePreset(mine.name) }
         when {
             naming -> NamePreset(state.customPresets, onSave = { naming = false; a.savePreset(it) }, onClose = { naming = false })
-            state.mode == null -> Note("Choisissez un preset ou un mode sonore pour pouvoir enregistrer : la barre ne dit pas lequel est actif.")
-            else -> TextRow("Enregistrer ce son") { naming = true }
+            state.mode == null -> Note(stringResource(R.string.save_needs_mode))
+            else -> TextRow(stringResource(R.string.save_sound)) { naming = true }
         }
         if (mine != null && !naming) {
             if (deleting == mine.name) Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), Arrangement.spacedBy(12.dp)) {
-                Block("Supprimer") { deleting = null; a.deletePreset(mine.name) }
-                Block("Garder", quiet = true) { deleting = null }
-            } else TextRow("Supprimer « ${mine.name} »") { deleting = mine.name }
+                Block(stringResource(R.string.delete)) { deleting = null; a.deletePreset(mine.name) }
+                Block(stringResource(R.string.keep), quiet = true) { deleting = null }
+            } else TextRow(stringResource(R.string.preset_delete, mine.name)) { deleting = mine.name }
         }
 
-        Heading("Caisson de basses")
+        Heading(stringResource(R.string.subwoofer))
         val off = state.woofer == WOOFER_OFF
         WooferSlab(state.woofer, off, a.woofer)
-        SwitchRow("Caisson actif", !off) { a.woofer(if (it) 0 else WOOFER_OFF) }
+        SwitchRow(stringResource(R.string.sub_enabled), !off) { a.woofer(if (it) 0 else WOOFER_OFF) }
 
-        Heading("Mode sonore")
-        TileGrid(SoundMode.entries, 3, 58.dp, name) { m -> Tile(m.label, state.mode == m) { a.mode(m) } }
-        TextRow("Activer ou couper le surround", a.surround)
-        TextRow("Remettre l'égaliseur à zéro", a.eqReset)
-        Note("La barre ne renvoie pas ces réglages : l'app affiche les derniers qu'elle a envoyés.")
+        Heading(stringResource(R.string.sound_mode))
+        TileGrid(SoundMode.entries, 3, 58.dp, name) { m -> Tile(stringResource(m.label), state.mode == m) { a.mode(m) } }
+        TextRow(stringResource(R.string.toggle_surround), a.surround)
+        TextRow(stringResource(R.string.reset_eq), a.eqReset)
+        Note(stringResource(R.string.settings_note))
         Spacer(Modifier.height(12.dp))
     }
 }
@@ -178,9 +182,9 @@ fun ColumnScope.SoundPanel(state: UiState, a: Actions) {
 /** En infrarouge, la barre n'offre que les touches cycliques de la télécommande. */
 @Composable
 private fun InfraredSound(state: UiState, a: Actions) = Column(Modifier.verticalScroll(rememberScrollState())) {
-    Note("Connectez la barre en Bluetooth pour les presets, les modes et l'égaliseur.")
+    Note(stringResource(R.string.sound_needs_bluetooth))
     if (state.ir != IrSource.NONE) TileGrid(
-        listOf("Mode suivant" to a.cycleMode, "Surround" to a.surround, "Caisson moins fort" to { a.wooferStep(false) }, "Caisson plus fort" to { a.wooferStep(true) }),
+        listOf(stringResource(R.string.next_mode) to a.cycleMode, stringResource(R.string.surround) to a.surround, stringResource(R.string.sub_softer) to { a.wooferStep(false) }, stringResource(R.string.sub_louder) to { a.wooferStep(true) }),
         2, 68.dp, MaterialTheme.typography.titleMedium,
     ) { (label, action) -> Tile(label, onClick = action) }
 }
@@ -191,6 +195,8 @@ private fun Equalizer(values: List<Int>, onSet: (List<Int>) -> Unit) {
     var draft by remember { mutableStateOf<List<Int>?>(null) }
     val current by rememberUpdatedState(values)
     val shown = draft ?: values
+    val bands = stringArrayResource(R.array.bands)
+    val bandNames = stringArrayResource(R.array.band_names)
     val top = 30.dp
     val bottom = 34.dp
     Row(
@@ -221,7 +227,7 @@ private fun Equalizer(values: List<Int>, onSet: (List<Int>) -> Unit) {
         shown.forEachIndexed { i, v ->
             Box(
                 Modifier.weight(1f).fillMaxHeight()
-                    .adjustable(BandNames[i], v, -6..6) { g -> onSet(values.toMutableList().also { it[i] = g }) },
+                    .adjustable(bandNames[i], v, -6..6) { g -> onSet(values.toMutableList().also { it[i] = g }) },
             ) {
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(bottom + (104.dp * ((v + 6) / 12f)))) {
                     Box(Modifier.fillMaxWidth().height(4.dp).background(Cream))
@@ -229,7 +235,7 @@ private fun Equalizer(values: List<Int>, onSet: (List<Int>) -> Unit) {
                 }
                 val label = MaterialTheme.typography.labelMedium
                 Text(signed(v), Modifier.align(Alignment.TopCenter).padding(top = 6.dp).clearAndSetSemantics {}, style = label, maxLines = 1)
-                Text(Bands[i], Modifier.align(Alignment.BottomCenter).padding(bottom = 7.dp).clearAndSetSemantics {}, style = label, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
+                Text(bands[i], Modifier.align(Alignment.BottomCenter).padding(bottom = 7.dp).clearAndSetSemantics {}, style = label, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
             }
         }
     }
@@ -241,7 +247,7 @@ private fun WooferSlab(level: Int, off: Boolean, onSet: (Int) -> Unit) {
     val shown = draft ?: if (off) 0 else level
     Box(
         Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 60.dp).background(Wine)
-            .adjustable("Niveau du caisson", shown, -6..6, onSet)
+            .adjustable(stringResource(R.string.sub_level), shown, -6..6, onSet)
             .pointerInput(Unit) {
                 fun at(x: Float) = (x / size.width * 12 - 6).roundToInt().coerceIn(-6, 6)
                 detectHorizontalDragGestures(
@@ -257,8 +263,8 @@ private fun WooferSlab(level: Int, off: Boolean, onSet: (Int) -> Unit) {
             Box(Modifier.width(4.dp).fillMaxHeight().background(Cream))
         }
         Row(Modifier.fillMaxWidth().align(Alignment.Center).padding(horizontal = 20.dp, vertical = 16.dp).clearAndSetSemantics {}) {
-            Text("Niveau", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-            Text(if (off && draft == null) "Coupé" else signed(shown), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.level), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            Text(if (off && draft == null) stringResource(R.string.off) else signed(shown), style = MaterialTheme.typography.titleSmall)
         }
     }
 }
@@ -290,21 +296,22 @@ private fun Block(label: String, enabled: Boolean = true, quiet: Boolean = false
 @Composable
 private fun NamePreset(existing: List<Preset>, onSave: (String) -> Unit, onClose: () -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
-    val error = Presets.nameError(name, existing)
+    val taken = existing.map { it.name } + Presets.builtIn.map { it.title() }
+    val error = Presets.nameError(name, taken)
     val save = { if (error == null) onSave(name.trim()) }
     Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
         OutlinedTextField(
             value = name, onValueChange = { name = it.take(Presets.MAX_NAME) }, modifier = Modifier.fillMaxWidth(),
-            label = { Text("Nom du preset") }, singleLine = true, shape = RectangleShape,
+            label = { Text(stringResource(R.string.preset_name)) }, singleLine = true, shape = RectangleShape,
             isError = name.isNotBlank() && error != null,
-            supportingText = { Text(error?.takeIf { name.isNotBlank() } ?: "Enregistre le mode sonore, le caisson et l'égaliseur.") },
+            supportingText = { Text(stringResource(error?.takeIf { name.isNotBlank() } ?: R.string.preset_name_hint)) },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { save() }),
         )
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Block("Enregistrer", enabled = error == null, onClick = save)
-            Block("Annuler", quiet = true, onClick = onClose)
+            Block(stringResource(R.string.save), enabled = error == null, onClick = save)
+            Block(stringResource(R.string.cancel), quiet = true, onClick = onClose)
         }
     }
 }

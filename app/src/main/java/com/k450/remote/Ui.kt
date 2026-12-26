@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -41,9 +42,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 enum class Screen { HOME, SOURCE, SOUND, IDSET }
 
@@ -67,8 +68,9 @@ class Actions(
 @Composable
 fun RemoteApp(state: UiState, screen: Screen, go: (Screen) -> Unit, actions: Actions) {
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(state.message) {
-        state.message?.let {
+    val message = state.message?.let { stringResource(it) }
+    LaunchedEffect(message) {
+        message?.let {
             snackbar.showSnackbar(it)
             actions.messageShown()
         }
@@ -94,10 +96,10 @@ fun RemoteApp(state: UiState, screen: Screen, go: (Screen) -> Unit, actions: Act
                         if (state.ir != IrSource.NONE) actions.startIdSet()
                     },
                 )
-                Panel(screen == Screen.SOURCE, if (state.canControl) "Source" else "Connexion", full = false, onClose = { go(Screen.HOME) }) {
+                Panel(screen == Screen.SOURCE, if (state.canControl) stringResource(R.string.source) else stringResource(R.string.connection), full = false, onClose = { go(Screen.HOME) }) {
                     SourcePanel(state, actions, onDone = { go(Screen.HOME) })
                 }
-                Panel(screen == Screen.SOUND, state.soundName(), full = true, onClose = { go(Screen.HOME) }, note = if (state.soundModified()) "Modifié" else null) {
+                Panel(screen == Screen.SOUND, state.soundName(), full = true, onClose = { go(Screen.HOME) }, note = if (state.soundModified()) stringResource(R.string.modified) else null) {
                     SoundPanel(state, actions)
                 }
             }
@@ -107,16 +109,18 @@ fun RemoteApp(state: UiState, screen: Screen, go: (Screen) -> Unit, actions: Act
 }
 
 private fun UiState.activePreset() = (Presets.builtIn + customPresets).firstOrNull { it.name == preset }
-private fun UiState.soundName() = activePreset()?.name ?: mode?.label ?: "Régler le son"
+@Composable
+private fun UiState.soundName() = activePreset()?.title() ?: mode?.let { stringResource(it.label) } ?: stringResource(R.string.tune_sound)
 
 /** Un curseur a bougé depuis le choix du preset. */
 private fun UiState.soundModified() = activePreset()?.matches(this) == false
 
+@Composable
 private fun UiState.linkLabel() = when {
-    link == Link.CONNECTED -> "Commandée en Bluetooth"
-    link == Link.CONNECTING -> "Connexion Bluetooth…"
-    ir != IrSource.NONE -> "Infrarouge : visez la barre"
-    else -> "Toucher pour connecter la barre"
+    link == Link.CONNECTED -> stringResource(R.string.link_bluetooth)
+    link == Link.CONNECTING -> stringResource(R.string.link_connecting)
+    ir != IrSource.NONE -> stringResource(R.string.link_infrared)
+    else -> stringResource(R.string.link_offline)
 }
 
 /** Taille fixe pour l'affichage géant, qui ne doit pas déborder quand les textes sont agrandis. */
@@ -133,16 +137,16 @@ private fun Home(state: UiState, a: Actions, onSource: () -> Unit, onSound: () -
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Row(
-                Modifier.weight(1f).heightIn(min = 60.dp).clickable(onClickLabel = "Source et connexion", onClick = onSource)
+                Modifier.weight(1f).heightIn(min = 60.dp).clickable(onClickLabel = stringResource(R.string.source_and_connection), onClick = onSource)
                     .padding(horizontal = 20.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f, fill = false)) {
                     Text(
                         when {
-                            state.link == Link.CONNECTED -> state.source?.label ?: "Connectée"
-                            on -> "Source"
-                            else -> "Non connectée"
+                            state.link == Link.CONNECTED -> state.source?.let { stringResource(it.label) } ?: stringResource(R.string.connected)
+                            on -> stringResource(R.string.source)
+                            else -> stringResource(R.string.not_connected)
                         },
                         style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
@@ -154,14 +158,14 @@ private fun Home(state: UiState, a: Actions, onSource: () -> Unit, onSound: () -
             Box(
                 Modifier.size(64.dp).clickable(enabled = on, role = Role.Button, onClick = a.power),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.PowerSettingsNew, "Marche ou veille", tint = if (on) Cream else Rule) }
+            ) { Icon(Icons.Rounded.PowerSettingsNew, stringResource(R.string.power), tint = if (on) Cream else Rule) }
         }
         VolumeField(state, a, on, Modifier.weight(1f))
         Row(Modifier.fillMaxWidth().background(if (on) Raspberry else Wine)) {
-            Key("Muet", Icons.AutoMirrored.Rounded.VolumeOff, on, state.muted, a.mute)
-            Key("Précédent", Icons.Rounded.SkipPrevious, on, false, a.previous)
-            Key("Lecture", Icons.Rounded.PlayArrow, on, false, a.playPause)
-            Key("Suivant", Icons.Rounded.SkipNext, on, false, a.next)
+            Key(stringResource(R.string.mute), Icons.AutoMirrored.Rounded.VolumeOff, on, state.muted, a.mute)
+            Key(stringResource(R.string.previous), Icons.Rounded.SkipPrevious, on, false, a.previous)
+            Key(stringResource(R.string.play), Icons.Rounded.PlayArrow, on, false, a.playPause)
+            Key(stringResource(R.string.next), Icons.Rounded.SkipNext, on, false, a.next)
         }
         Row(
             Modifier.fillMaxWidth().heightIn(min = 92.dp).background(Sky)
@@ -169,9 +173,9 @@ private fun Home(state: UiState, a: Actions, onSource: () -> Unit, onSound: () -
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CompositionLocalProvider(LocalContentColor provides SkyInk) {
-                Text("ID SET", style = MaterialTheme.typography.headlineMedium, maxLines = 1, softWrap = false)
+                Text(stringResource(R.string.id_set), style = MaterialTheme.typography.headlineMedium, maxLines = 1, softWrap = false)
                 Spacer(Modifier.width(18.dp))
-                Text("Le caisson clignote ?", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.sub_blinking), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                 Led(12.dp)
             }
         }
@@ -181,8 +185,8 @@ private fun Home(state: UiState, a: Actions, onSource: () -> Unit, onSound: () -
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column {
-                Text("Son")
-                if (state.soundModified()) Text("Modifié", style = MaterialTheme.typography.bodySmall, color = Rose)
+                Text(stringResource(R.string.sound))
+                if (state.soundModified()) Text(stringResource(R.string.modified), style = MaterialTheme.typography.bodySmall, color = Rose)
             }
             Text(
                 state.soundName(), Modifier.weight(1f).padding(horizontal = 16.dp),
@@ -244,8 +248,8 @@ private fun VolumeField(state: UiState, a: Actions, on: Boolean, modifier: Modif
 
         val word = when {
             !on -> null
-            state.muted -> "Muet"
-            volume == null -> "Vol."
+            state.muted -> stringResource(R.string.mute)
+            volume == null -> stringResource(R.string.volume_short)
             else -> "$shown"
         }
         if (word != null) {
@@ -256,6 +260,7 @@ private fun VolumeField(state: UiState, a: Actions, on: Boolean, modifier: Modif
             val above = h - lineY >= capHeight + 28.dp
             // Large au volume fort, étroite au volume faible, par paliers de 10 %.
             val width = if (digits) (60 + shown * 14 / 100 * 10).coerceAtMost(130) else 100
+            val spoken = if (digits) stringResource(R.string.volume_value, shown) else word
             Box(
                 Modifier.align(Alignment.BottomStart).padding(start = 16.dp)
                     .offset(y = -(if (above) lineY + 6.dp else (lineY - capHeight - 26.dp).coerceAtLeast(0.dp)))
@@ -264,7 +269,7 @@ private fun VolumeField(state: UiState, a: Actions, on: Boolean, modifier: Modif
                 Text(
                     word, softWrap = false, maxLines = 1,
                     modifier = Modifier.wrapContentHeight(Alignment.CenterVertically, unbounded = true)
-                        .semantics { contentDescription = if (digits) "Volume $shown" else word },
+                        .semantics { contentDescription = spoken },
                     style = TextStyle(
                         fontFamily = display(width), fontSize = size.fixedSp(), lineHeight = size.fixedSp(), color = Cream,
                     ),
@@ -273,8 +278,8 @@ private fun VolumeField(state: UiState, a: Actions, on: Boolean, modifier: Modif
         }
 
         Column(Modifier.fillMaxSize()) {
-            VolumeHalf("Monter le volume", Icons.Rounded.Add, on, Alignment.TopEnd, a.volumeUp)
-            VolumeHalf("Baisser le volume", Icons.Rounded.Remove, on, Alignment.BottomEnd, a.volumeDown)
+            VolumeHalf(stringResource(R.string.volume_up), Icons.Rounded.Add, on, Alignment.TopEnd, a.volumeUp)
+            VolumeHalf(stringResource(R.string.volume_down), Icons.Rounded.Remove, on, Alignment.BottomEnd, a.volumeDown)
         }
 
         if (volume != null) {
@@ -282,7 +287,7 @@ private fun VolumeField(state: UiState, a: Actions, on: Boolean, modifier: Modif
             Box(
                 Modifier.align(Alignment.BottomStart).fillMaxWidth()
                     .offset(y = -(lineY - 28.dp).coerceIn(0.dp, (h - 56.dp).coerceAtLeast(0.dp))).height(56.dp)
-                    .adjustable("Volume", volume, 0..MAX_VOLUME, a.volumeTo),
+                    .adjustable(stringResource(R.string.volume), volume, 0..MAX_VOLUME, a.volumeTo),
             )
             Box(
                 Modifier.align(Alignment.BottomStart).fillMaxWidth()
@@ -323,7 +328,7 @@ private val LocalIndication @Composable get() = androidx.compose.foundation.Loca
 @Composable
 private fun BoxScope.Panel(visible: Boolean, title: String, full: Boolean, onClose: () -> Unit, note: String? = null, content: @Composable ColumnScope.() -> Unit) {
     AnimatedVisibility(visible, enter = fadeIn(tween(200)), exit = fadeOut(tween(200))) {
-        Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(onClickLabel = "Fermer", onClick = onClose))
+        Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(onClickLabel = stringResource(R.string.close), onClick = onClose))
     }
     AnimatedVisibility(
         visible, Modifier.align(Alignment.BottomCenter),
@@ -353,7 +358,7 @@ private fun BoxScope.Panel(visible: Boolean, title: String, full: Boolean, onClo
                     if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = Rose)
                 }
                 Box(Modifier.size(52.dp).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.KeyboardArrowDown, "Fermer", Modifier.size(30.dp))
+                    Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.close), Modifier.size(30.dp))
                 }
             }
             content()

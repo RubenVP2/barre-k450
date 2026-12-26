@@ -1,0 +1,28 @@
+name: Another model / Autre modèle
+description: Tell us how the app behaves with another Samsung soundbar / Dites-nous ce que donne l'app avec une autre barre Samsung
+labels: [compatibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Only the HW-K450 has been tested. Please don't try long presses in standby on another model: some of them reset the soundbar.
+
+        Seule la HW-K450 a été testée. N'essayez pas d'appui long en veille sur un autre modèle : certains réinitialisent la barre.
+  - type: input
+    attributes:
+      label: Soundbar model / Modèle de la barre
+    validations:
+      required: true
+  - type: checkboxes
+    attributes:
+      label: What works over Bluetooth? / Qu'est-ce qui marche en Bluetooth ?
+      options:
+        - label: Connection / Connexion
+        - label: Volume
+        - label: Sources
+        - label: Sound modes / Modes sonores
+        - label: Subwoofer level / Niveau du caisson
+        - label: Equalizer / Égaliseur
+  - type: textarea
+    attributes:
+      label: Notes / Remarques

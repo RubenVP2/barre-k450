@@ -1,0 +1,41 @@
+# Publishes a signed APK when a tag such as v2.1 is pushed.
+# Needs four repository secrets, see CONTRIBUTING.md.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Check that the tag matches versionName
+        run: grep -qF "versionName = \"${TAG#v}\"" app/build.gradle.kts
+      - name: Restore the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          # Without the key, Gradle would sign with a throwaway debug key and updates would break.
+          test -n "$KEYSTORE_BASE64" || { echo "::error::Signing secrets are missing, see CONTRIBUTING.md"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/release.keystore" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > signing.properties
+      - run: ./gradlew testDebugUnitTest assembleRelease
+      - name: Publish
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk Barre-K450.apk
+          sha256sum Barre-K450.apk > Barre-K450.apk.sha256
+          gh release create "$TAG" Barre-K450.apk Barre-K450.apk.sha256 --title "$TAG" --generate-notes

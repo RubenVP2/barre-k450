@@ -1,5 +1,7 @@
 package com.k450.remote
 
+import androidx.annotation.StringRes
+
 /**
  * Trames infrarouges de la télécommande Samsung (code client 0x0F30, 36 bits).
  * Les codes proviennent de la table IR du firmware officiel HMS-K450WWM-1006.0 (0x1EF22).
@@ -69,13 +71,13 @@ object IrFrames {
         (0 until frames step FRAMES_PER_BATCH).map { batch(key, minOf(FRAMES_PER_BATCH, frames - it)) }
 }
 
-enum class Source(val label: String, val btCode: Int, val ir: IrKey?) {
-    DIN("Optique", 0x01, IrKey.SRC_DIN),
-    HDMI("HDMI", 0x04, null),
-    BT("Bluetooth", 0x06, IrKey.SRC_BT),
-    TV("TV sans fil", 0x07, IrKey.SRC_TV),
-    AUX("AUX", 0x13, IrKey.SRC_AUX),
-    USB("USB", 0x03, IrKey.SRC_USB);
+enum class Source(@StringRes val label: Int, val btCode: Int, val ir: IrKey?) {
+    DIN(R.string.source_optical, 0x01, IrKey.SRC_DIN),
+    HDMI(R.string.source_hdmi, 0x04, null),
+    BT(R.string.source_bluetooth, 0x06, IrKey.SRC_BT),
+    TV(R.string.source_tv, 0x07, IrKey.SRC_TV),
+    AUX(R.string.source_aux, 0x13, IrKey.SRC_AUX),
+    USB(R.string.source_usb, 0x03, IrKey.SRC_USB);
 
     companion object {
         fun fromBt(code: Int): Source? = when (code) {
@@ -87,9 +89,9 @@ enum class Source(val label: String, val btCode: Int, val ir: IrKey?) {
     }
 }
 
-enum class SoundMode(val label: String) {
-    STANDARD("Standard"), MUSIC("Musique"), VOICE("Voix claire"),
-    SPORTS("Sport"), MOVIE("Film"), NIGHT("Nuit"),
+enum class SoundMode(@StringRes val label: Int) {
+    STANDARD(R.string.mode_standard), MUSIC(R.string.mode_music), VOICE(R.string.mode_voice),
+    SPORTS(R.string.mode_sports), MOVIE(R.string.mode_movie), NIGHT(R.string.mode_night),
 }
 
 /** Commandes Bluetooth SPP : FF, groupe, longueur, commande, paramètres. */

@@ -1,0 +1,32 @@
+name: Bug / Problème
+description: Something doesn't work as expected / Quelque chose ne marche pas
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happens? / Que se passe-t-il ?
+      description: What you tapped, what you expected, and what the soundbar's display showed. / Ce que vous avez touché, ce que vous attendiez, et ce que la barre a affiché.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Phone and Android version / Téléphone et version d'Android
+      placeholder: Galaxy S25, Android 16
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Soundbar model / Modèle de la barre
+      description: See the label on the soundbar / Voir l'étiquette de la barre
+      placeholder: HW-K450
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Connection / Liaison
+      options: [Bluetooth, Infrared / Infrarouge, Both / Les deux]
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: App version / Version de l'app

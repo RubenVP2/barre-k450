@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Barre K450</string>
+    <string name="shortcut_idset">ID SET</string>
+    <string name="shortcut_idset_long">Jumeler le caisson (ID SET)</string>
+    <string name="tune_sound">Régler le son</string>
+    <string name="link_bluetooth">Commandée en Bluetooth</string>
+    <string name="link_connecting">Connexion Bluetooth…</string>
+    <string name="link_infrared">Infrarouge : visez la barre</string>
+    <string name="link_offline">Toucher pour connecter la barre</string>
+    <string name="source_and_connection">Source et connexion</string>
+    <string name="connected">Connectée</string>
+    <string name="not_connected">Non connectée</string>
+    <string name="connection">Connexion</string>
+    <string name="source">Source</string>
+    <string name="power">Marche ou veille</string>
+    <string name="previous">Précédent</string>
+    <string name="play">Lecture</string>
+    <string name="next">Suivant</string>
+    <string name="id_set">ID SET</string>
+    <string name="sub_blinking">Le caisson clignote ?</string>
+    <string name="sound">Son</string>
+    <string name="modified">Modifié</string>
+    <string name="mute">Muet</string>
+    <string name="volume_short">Vol.</string>
+    <string name="volume_up">Monter le volume</string>
+    <string name="volume_down">Baisser le volume</string>
+    <string name="volume">Volume</string>
+    <string name="close">Fermer</string>
+    <string name="bluetooth_connection">Connexion Bluetooth</string>
+    <string name="permission_needed">L\'app a besoin de l\'autorisation « Appareils à proximité » pour parler à la barre.</string>
+    <string name="allow">Autoriser</string>
+    <string name="disconnect">Déconnecter la barre</string>
+    <string name="connecting">Connexion en cours…</string>
+    <string name="pair_first">Mettez la barre sur la source BT, puis associez-la dans les réglages Bluetooth du téléphone.</string>
+    <string name="pick_device">La barre doit être allumée. Son nom commence par « [AV] Samsung Soundbar ».</string>
+    <string name="open_bluetooth">Ouvrir les réglages Bluetooth</string>
+    <string name="my_presets">Mes presets</string>
+    <string name="save_needs_mode">Choisissez un preset ou un mode sonore pour pouvoir enregistrer : la barre ne dit pas lequel est actif.</string>
+    <string name="save_sound">Enregistrer ce son</string>
+    <string name="delete">Supprimer</string>
+    <string name="keep">Garder</string>
+    <string name="subwoofer">Caisson de basses</string>
+    <string name="sub_enabled">Caisson actif</string>
+    <string name="sound_mode">Mode sonore</string>
+    <string name="toggle_surround">Activer ou couper le surround</string>
+    <string name="reset_eq">Remettre l\'égaliseur à zéro</string>
+    <string name="settings_note">La barre ne renvoie pas ces réglages : l\'app affiche les derniers qu\'elle a envoyés.</string>
+    <string name="sound_needs_bluetooth">Connectez la barre en Bluetooth pour les presets, les modes et l\'égaliseur.</string>
+    <string name="next_mode">Mode suivant</string>
+    <string name="surround">Surround</string>
+    <string name="sub_softer">Caisson moins fort</string>
+    <string name="sub_louder">Caisson plus fort</string>
+    <string name="sub_level">Niveau du caisson</string>
+    <string name="level">Niveau</string>
+    <string name="off">Coupé</string>
+    <string name="preset_name">Nom du preset</string>
+    <string name="preset_name_hint">Enregistre le mode sonore, le caisson et l\'égaliseur.</string>
+    <string name="save">Enregistrer</string>
+    <string name="cancel">Annuler</string>
+    <string name="idset_ready">Jumeler le caisson</string>
+    <string name="idset_turning_off">Extinction de la barre…</string>
+    <string name="idset_holding">Envoi de l\'ID SET…</string>
+    <string name="idset_powering_on">Rallumage de la barre…</string>
+    <string name="idset_manual_hold">Maintenez Muet 5 secondes</string>
+    <string name="idset_manual_power">Allumez la barre</string>
+    <string name="idset_confirm">La LED bleue est-elle fixe ?</string>
+    <string name="idset_linked">Caisson jumelé</string>
+    <string name="idset_failed">Liaison non établie</string>
+    <string name="idset_led">La LED du caisson doit clignoter vite en bleu. Sinon, maintenez 5 secondes le bouton ID SET au dos du caisson.</string>
+    <string name="idset_ready_ir">Pointez le téléphone vers la barre. L\'app s\'occupe du reste en 20 secondes environ.</string>
+    <string name="idset_ready_bt">Ce téléphone n\'a pas d\'infrarouge : prenez la télécommande Samsung. L\'app éteint la barre, puis vous guide.</string>
+    <string name="idset_ready_manual">Ce téléphone n\'a pas d\'infrarouge : prenez la télécommande Samsung et éteignez la barre.</string>
+    <string name="idset_arming_body">Pointez le téléphone vers la barre. Elle va s\'éteindre, puis se rallumer.</string>
+    <string name="idset_turning_off_body">L\'ID SET ne fonctionne que barre en veille.</string>
+    <string name="idset_holding_body">Gardez le téléphone pointé vers la barre. « ID SET » doit apparaître sur son afficheur.</string>
+    <string name="idset_powering_on_body">Continuez de viser la barre : elle va chercher le caisson.</string>
+    <string name="idset_manual_hold_body">Sur la télécommande Samsung, barre éteinte, jusqu\'à voir « ID SET » sur son afficheur.</string>
+    <string name="idset_manual_power_body">Avec le bouton marche, pendant que la LED du caisson clignote.</string>
+    <string name="idset_confirm_body">Regardez le caisson. Elle doit rester allumée sans clignoter.</string>
+    <string name="idset_linked_body">Il devrait maintenant se reconnecter seul quand vous allumez la barre.</string>
+    <string name="idset_failed_mute">Si la barre a affiché MUTE, elle était allumée : éteignez-la d\'abord.</string>
+    <string name="idset_failed_ir">Si rien ne s\'est affiché, approchez-vous à 1 ou 2 mètres et visez l\'afficheur.</string>
+    <string name="ir_adapter">J\'ai un adaptateur infrarouge (expérimental)</string>
+    <string name="idset_guide">Me guider</string>
+    <string name="idset_start">Lancer\nID SET</string>
+    <string name="idset_shown">ID SET s\'affiche</string>
+    <string name="idset_is_on">Elle est allumée</string>
+    <string name="idset_yes">Oui, fixe</string>
+    <string name="no">Non</string>
+    <string name="done">Terminer</string>
+    <string name="retry">Recommencer</string>
+    <string name="error_no_answer">La barre ne répond pas. Allumez-la, choisissez la source BT, puis réessayez.</string>
+    <string name="error_no_adapter">Aucun adaptateur détecté sur la prise casque ou USB-C.</string>
+    <string name="error_not_sent">Commande non envoyée : liaison Bluetooth perdue.</string>
+    <string name="error_infrared">L\'émetteur infrarouge n\'a pas répondu.</string>
+    <string name="error_needs_bluetooth">Connectez la barre en Bluetooth pour cette commande.</string>
+    <string name="error_volume">Volume non envoyé : liaison Bluetooth perdue.</string>
+    <string name="error_partial">Réglage non envoyé en entier : liaison Bluetooth perdue.</string>
+    <string name="error_name_blank">Donnez un nom au preset.</string>
+    <string name="error_name_taken">Ce nom est déjà pris.</string>
+    <string name="volume_value">Volume %1$d</string>
+    <string name="preset_update">Mettre à jour « %1$s »</string>
+    <string name="preset_delete">Supprimer « %1$s »</string>
+    <string name="idset_arming">ID SET dans %1$d s</string>
+    <string name="source_optical">Optique</string>
+    <string name="source_hdmi">HDMI</string>
+    <string name="source_bluetooth">Bluetooth</string>
+    <string name="source_tv">TV sans fil</string>
+    <string name="source_aux">AUX</string>
+    <string name="source_usb">USB</string>
+    <string name="mode_standard">Standard</string>
+    <string name="mode_music">Musique</string>
+    <string name="mode_voice">Voix claire</string>
+    <string name="mode_sports">Sport</string>
+    <string name="mode_movie">Film</string>
+    <string name="mode_night">Nuit</string>
+    <string name="preset_movie">Film</string>
+    <string name="preset_dialogue">Séries et dialogues</string>
+    <string name="preset_match">Match</string>
+    <string name="preset_games">Jeux vidéo</string>
+    <string name="preset_rap">Rap et électro</string>
+    <string name="preset_rock">Pop et rock</string>
+    <string name="preset_jazz">Jazz et classique</string>
+    <string name="preset_podcast">Podcast et radio</string>
+    <string name="preset_quiet">Soirée discrète</string>
+    <string-array name="bands">
+        <item>150</item>
+        <item>300</item>
+        <item>600</item>
+        <item>1,2k</item>
+        <item>2,5k</item>
+        <item>5k</item>
+        <item>10k</item>
+    </string-array>
+    <string-array name="band_names">
+        <item>150 Hz</item>
+        <item>300 Hz</item>
+        <item>600 Hz</item>
+        <item>1,2 kHz</item>
+        <item>2,5 kHz</item>
+        <item>5 kHz</item>
+        <item>10 kHz</item>
+    </string-array>
+</resources>

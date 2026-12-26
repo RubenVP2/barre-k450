@@ -29,11 +29,11 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w384dp-h832dp-xhdpi")
+@Config(sdk = [34], qualifiers = "fr-w384dp-h832dp-xhdpi")
 class ScreenTest {
     @get:Rule val rule = createComposeRule()
 
-    private val rap = Presets.builtIn.first { it.name == "Rap et électro" }
+    private val rap = Presets.builtIn.first { it.label == R.string.preset_rap }
     private val mine = Preset("Vinyles du dimanche", SoundMode.MUSIC, 1, listOf(1, 1, 0, 0, 0, 1, 0), custom = true)
     private val on = UiState(
         link = Link.CONNECTED, volume = 14, source = Source.DIN,
@@ -55,6 +55,15 @@ class ScreenTest {
     @Test fun homeMuted() = shot("home_muet", on.copy(muted = true))
     @Test fun homeIr() = shot("home_infrarouge", ir)
     @Test fun homeOffline() = shot("home_hors_ligne", UiState())
+    @Config(qualifiers = "en-w384dp-h832dp-xhdpi")
+    @Test fun homeEnglish() = shot("en_home", on)
+
+    @Config(qualifiers = "en-w384dp-h832dp-xhdpi")
+    @Test fun soundEnglish() = shot("en_sound", on.copy(customPresets = listOf(mine.copy(name = "Sunday vinyl"))), Screen.SOUND)
+
+    @Config(qualifiers = "en-w384dp-h832dp-xhdpi")
+    @Test fun idSetEnglish() = idset("en", IdSet.Ready)
+
     @Test fun source() = shot("source", on, Screen.SOURCE)
     @Test fun sourceOffline() = shot("source_hors_ligne", UiState(devices = listOf(PairedDevice("[AV] Samsung Soundbar K450", "0"))), Screen.SOURCE)
     @Test fun sound() = shot("son", on, Screen.SOUND)
@@ -69,13 +78,13 @@ class ScreenTest {
     @Test fun linked() = idset("ok", IdSet.Linked)
     @Test fun failed() = idset("echec", IdSet.Failed)
 
-    @Config(sdk = [34], qualifiers = "w360dp-h700dp-xhdpi", fontScale = 1.5f)
+    @Config(sdk = [34], qualifiers = "fr-w360dp-h700dp-xhdpi", fontScale = 1.5f)
     @Test fun bigText() = shot("grand_texte", on)
 
-    @Config(sdk = [34], qualifiers = "w360dp-h700dp-xhdpi", fontScale = 1.5f)
+    @Config(sdk = [34], qualifiers = "fr-w360dp-h700dp-xhdpi", fontScale = 1.5f)
     @Test fun bigTextSound() = shot("grand_texte_son", on, Screen.SOUND)
 
-    @Config(sdk = [34], qualifiers = "w360dp-h700dp-xhdpi", fontScale = 1.5f)
+    @Config(sdk = [34], qualifiers = "fr-w360dp-h700dp-xhdpi", fontScale = 1.5f)
     @Test fun bigTextIdSet() = shot("grand_texte_idset", on.copy(idSet = IdSet.Confirm), Screen.IDSET)
 
     private fun app(state: UiState, actions: Actions, start: Screen = Screen.HOME) {
@@ -87,7 +96,7 @@ class ScreenTest {
         rule.mainClock.autoAdvance = false
         var started = false
         app(ir, Actions(startIdSet = { started = true }))
-        rule.onNodeWithText("ID SET").performClick()
+        rule.onNodeWithText("ID\u00a0SET").performClick()
         assertTrue(started)
     }
 
@@ -95,7 +104,7 @@ class ScreenTest {
         rule.mainClock.autoAdvance = false
         var started = false
         app(on, Actions(startIdSet = { started = true }))
-        rule.onNodeWithText("ID SET").performClick()
+        rule.onNodeWithText("ID\u00a0SET").performClick()
         rule.mainClock.advanceTimeBy(500)
         assertFalse(started)
         rule.onNodeWithText("Me guider").assertIsDisplayed().performClick()
@@ -127,7 +136,7 @@ class ScreenTest {
         var applied: Preset? = null
         app(on, Actions(applyPreset = { applied = it }), Screen.SOUND)
         rule.onNodeWithText("Match").performClick()
-        assertEquals("Match", applied?.name)
+        assertEquals(R.string.preset_match, applied?.label)
     }
 
     @Test fun `dessiner l'egaliseur n'envoie qu'une fois, au lever du doigt`() {

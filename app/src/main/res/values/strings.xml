@@ -1,5 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Barre K450</string>
-    <string name="shortcut_idset">ID SET</string>
-    <string name="shortcut_idset_long">Jumeler le caisson (ID SET)</string>
+    <string name="app_name">K450 Remote</string>
+    <string name="shortcut_idset">ID SET</string>
+    <string name="shortcut_idset_long">Pair the subwoofer (ID SET)</string>
+    <string name="tune_sound">Adjust sound</string>
+    <string name="link_bluetooth">Controlled over Bluetooth</string>
+    <string name="link_connecting">Connecting over Bluetooth…</string>
+    <string name="link_infrared">Infrared: aim at the soundbar</string>
+    <string name="link_offline">Tap to connect the soundbar</string>
+    <string name="source_and_connection">Source and connection</string>
+    <string name="connected">Connected</string>
+    <string name="not_connected">Not connected</string>
+    <string name="connection">Connection</string>
+    <string name="source">Source</string>
+    <string name="power">Power</string>
+    <string name="previous">Previous</string>
+    <string name="play">Play</string>
+    <string name="next">Next</string>
+    <string name="id_set">ID SET</string>
+    <string name="sub_blinking">Subwoofer blinking?</string>
+    <string name="sound">Sound</string>
+    <string name="modified">Modified</string>
+    <string name="mute">Mute</string>
+    <string name="volume_short">Vol.</string>
+    <string name="volume_up">Volume up</string>
+    <string name="volume_down">Volume down</string>
+    <string name="volume">Volume</string>
+    <string name="close">Close</string>
+    <string name="bluetooth_connection">Bluetooth connection</string>
+    <string name="permission_needed">The app needs the “Nearby devices” permission to talk to the soundbar.</string>
+    <string name="allow">Allow</string>
+    <string name="disconnect">Disconnect the soundbar</string>
+    <string name="connecting">Connecting…</string>
+    <string name="pair_first">Set the soundbar to the BT source, then pair it in your phone\'s Bluetooth settings.</string>
+    <string name="pick_device">The soundbar must be on. Its name starts with “[AV] Samsung Soundbar”.</string>
+    <string name="open_bluetooth">Open Bluetooth settings</string>
+    <string name="my_presets">My presets</string>
+    <string name="save_needs_mode">Pick a preset or a sound mode before saving: the soundbar doesn\'t report which one is active.</string>
+    <string name="save_sound">Save this sound</string>
+    <string name="delete">Delete</string>
+    <string name="keep">Keep</string>
+    <string name="subwoofer">Subwoofer</string>
+    <string name="sub_enabled">Subwoofer on</string>
+    <string name="sound_mode">Sound mode</string>
+    <string name="toggle_surround">Turn surround on or off</string>
+    <string name="reset_eq">Reset the equalizer</string>
+    <string name="settings_note">The soundbar doesn\'t report these settings: the app shows the last ones it sent.</string>
+    <string name="sound_needs_bluetooth">Connect over Bluetooth to use presets, sound modes and the equalizer.</string>
+    <string name="next_mode">Next mode</string>
+    <string name="surround">Surround</string>
+    <string name="sub_softer">Subwoofer down</string>
+    <string name="sub_louder">Subwoofer up</string>
+    <string name="sub_level">Subwoofer level</string>
+    <string name="level">Level</string>
+    <string name="off">Off</string>
+    <string name="preset_name">Preset name</string>
+    <string name="preset_name_hint">Saves the sound mode, subwoofer level and equalizer.</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="idset_ready">Pair the subwoofer</string>
+    <string name="idset_turning_off">Turning the soundbar off…</string>
+    <string name="idset_holding">Sending ID SET…</string>
+    <string name="idset_powering_on">Turning the soundbar back on…</string>
+    <string name="idset_manual_hold">Hold Mute for 5 seconds</string>
+    <string name="idset_manual_power">Turn the soundbar on</string>
+    <string name="idset_confirm">Is the blue LED steady?</string>
+    <string name="idset_linked">Subwoofer paired</string>
+    <string name="idset_failed">Not paired yet</string>
+    <string name="idset_led">The subwoofer LED must blink fast in blue. If not, hold the ID SET button on the back of the subwoofer for 5 seconds.</string>
+    <string name="idset_ready_ir">Point your phone at the soundbar. The app does the rest in about 20 seconds.</string>
+    <string name="idset_ready_bt">This phone has no infrared: grab the Samsung remote. The app turns the soundbar off, then guides you.</string>
+    <string name="idset_ready_manual">This phone has no infrared: grab the Samsung remote and turn the soundbar off.</string>
+    <string name="idset_arming_body">Point your phone at the soundbar. It will turn off, then back on.</string>
+    <string name="idset_turning_off_body">ID SET only works while the soundbar is in standby.</string>
+    <string name="idset_holding_body">Keep pointing your phone at the soundbar. “ID SET” should appear on its display.</string>
+    <string name="idset_powering_on_body">Keep aiming at the soundbar: it is about to look for the subwoofer.</string>
+    <string name="idset_manual_hold_body">On the Samsung remote, with the soundbar off, until its display shows “ID SET”.</string>
+    <string name="idset_manual_power_body">Use the power button while the subwoofer LED is blinking.</string>
+    <string name="idset_confirm_body">Look at the subwoofer. The LED should stay lit without blinking.</string>
+    <string name="idset_linked_body">It should now reconnect on its own whenever you turn the soundbar on.</string>
+    <string name="idset_failed_mute">If the soundbar showed MUTE, it was on: turn it off first.</string>
+    <string name="idset_failed_ir">If nothing appeared, move to within 1 or 2 metres and aim at the display.</string>
+    <string name="ir_adapter">I have an infrared adapter (experimental)</string>
+    <string name="idset_guide">Guide me</string>
+    <string name="idset_start">Start\nID SET</string>
+    <string name="idset_shown">It shows ID SET</string>
+    <string name="idset_is_on">It\'s on</string>
+    <string name="idset_yes">Yes, steady</string>
+    <string name="no">No</string>
+    <string name="done">Done</string>
+    <string name="retry">Try again</string>
+    <string name="error_no_answer">The soundbar isn\'t responding. Turn it on, select the BT source, then try again.</string>
+    <string name="error_no_adapter">No adapter found on the headphone jack or USB-C port.</string>
+    <string name="error_not_sent">Command not sent: Bluetooth connection lost.</string>
+    <string name="error_infrared">The infrared emitter didn\'t respond.</string>
+    <string name="error_needs_bluetooth">Connect over Bluetooth to use this command.</string>
+    <string name="error_volume">Volume not sent: Bluetooth connection lost.</string>
+    <string name="error_partial">Setting only partly sent: Bluetooth connection lost.</string>
+    <string name="error_name_blank">Give the preset a name.</string>
+    <string name="error_name_taken">This name is already taken.</string>
+    <string name="volume_value">Volume %1$d</string>
+    <string name="preset_update">Update “%1$s”</string>
+    <string name="preset_delete">Delete “%1$s”</string>
+    <string name="idset_arming">ID SET in %1$d s</string>
+    <string name="source_optical">Optical</string>
+    <string name="source_hdmi">HDMI</string>
+    <string name="source_bluetooth">Bluetooth</string>
+    <string name="source_tv">Wireless TV</string>
+    <string name="source_aux">AUX</string>
+    <string name="source_usb">USB</string>
+    <string name="mode_standard">Standard</string>
+    <string name="mode_music">Music</string>
+    <string name="mode_voice">Clear voice</string>
+    <string name="mode_sports">Sports</string>
+    <string name="mode_movie">Movie</string>
+    <string name="mode_night">Night</string>
+    <string name="preset_movie">Movie</string>
+    <string name="preset_dialogue">TV and dialogue</string>
+    <string name="preset_match">Live sports</string>
+    <string name="preset_games">Video games</string>
+    <string name="preset_rap">Rap and electronic</string>
+    <string name="preset_rock">Pop and rock</string>
+    <string name="preset_jazz">Jazz and classical</string>
+    <string name="preset_podcast">Podcasts and radio</string>
+    <string name="preset_quiet">Quiet evening</string>
+    <string-array name="bands">
+        <item>150</item>
+        <item>300</item>
+        <item>600</item>
+        <item>1.2k</item>
+        <item>2.5k</item>
+        <item>5k</item>
+        <item>10k</item>
+    </string-array>
+    <string-array name="band_names">
+        <item>150 Hz</item>
+        <item>300 Hz</item>
+        <item>600 Hz</item>
+        <item>1.2 kHz</item>
+        <item>2.5 kHz</item>
+        <item>5 kHz</item>
+        <item>10 kHz</item>
+    </string-array>
 </resources>

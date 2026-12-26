@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Application
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
@@ -53,7 +54,7 @@ data class UiState(
     /** Nom du dernier preset appliqué. */
     val preset: String? = null,
     val idSet: IdSet = IdSet.Ready,
-    val message: String? = null,
+    @StringRes val message: Int? = null,
 ) {
     val canControl get() = link == Link.CONNECTED || ir != IrSource.NONE
 }
@@ -136,7 +137,7 @@ class RemoteViewModel(private val app: Application) : AndroidViewModel(app) {
             } catch (_: Exception) {
                 bt.close()
                 _state.update { it.offline() }
-                if (!silent) say("La barre ne répond pas. Allumez-la, choisissez la source BT, puis réessayez.")
+                if (!silent) say(R.string.error_no_answer)
             }
         }
     }
@@ -150,14 +151,14 @@ class RemoteViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun useAudioAdapter() {
         if (!audio.isAvailable()) {
-            say("Aucun adaptateur détecté sur la prise casque ou USB-C.")
+            say(R.string.error_no_adapter)
             return
         }
         prefs.edit().putBoolean("audioIr", true).apply()
         refresh()
     }
 
-    private fun say(text: String) = _state.update { it.copy(message = text) }
+    private fun say(@StringRes text: Int) = _state.update { it.copy(message = text) }
     fun messageShown() = _state.update { it.copy(message = null) }
 
     private suspend fun irSend(key: IrKey, frames: Int, onProgress: (Float) -> Unit = {}) {
@@ -171,15 +172,15 @@ class RemoteViewModel(private val app: Application) : AndroidViewModel(app) {
             val s = _state.value
             when {
                 s.link == Link.CONNECTED && command != null ->
-                    if (!bt.send(command)) say("Commande non envoyée : liaison Bluetooth perdue.")
+                    if (!bt.send(command)) say(R.string.error_not_sent)
                 s.ir != IrSource.NONE && key != null -> if (irBusy.tryLock()) try {
                     irSend(key, IrFrames.TAP_FRAMES)
                 } catch (_: Exception) {
-                    say("L'émetteur infrarouge n'a pas répondu.")
+                    say(R.string.error_infrared)
                 } finally {
                     irBusy.unlock()
                 }
-                else -> say("Connectez la barre en Bluetooth pour cette commande.")
+                else -> say(R.string.error_needs_bluetooth)
             }
         }
     }
@@ -206,7 +207,7 @@ class RemoteViewModel(private val app: Application) : AndroidViewModel(app) {
             while (sent != volumeTarget) {
                 val up = volumeTarget > sent
                 if (!bt.send(if (up) BtCommands.volumeUp else BtCommands.volumeDown)) {
-                    say("Volume non envoyé : liaison Bluetooth perdue.")
+                    say(R.string.error_volume)
                     return@launch
                 }
                 sent += if (up) 1 else -1
@@ -222,11 +223,18 @@ class RemoteViewModel(private val app: Application) : AndroidViewModel(app) {
             }
         }
     }
+
     fun nextSource() = send(BtCommands.nextSource, IrKey.SOURCE)
     fun playPause() = send(BtCommands.playPause, IrKey.PLAY_PAUSE)
     fun next() = send(BtCommands.next, IrKey.NEXT)
     fun previous() = send(BtCommands.previous, IrKey.PREVIOUS)
-    fun surround() = send(BtCommands.surround, IrKey.SURROUND)
+
+    /** Le surround et les modes sonores s'excluent : la barre repasse en Standard. */
+    fun surround() {
+        if (_state.value.link == Link.CONNECTED) _state.update { it.copy(mode = SoundMode.STANDARD, preset = null) }
+        send(BtCommands.surround, IrKey.SURROUND)
+    }
+
     fun source(s: Source) = send(BtCommands.source(s), s.ir)
     fun cycleMode() = send(null, IrKey.SOUND_EFFECT)
     fun wooferStep(up: Boolean) = send(null, if (up) IrKey.WOOFER_UP else IrKey.WOOFER_DOWN)
@@ -285,7 +293,7 @@ class RemoteViewModel(private val app: Application) : AndroidViewModel(app) {
                 }
                 if (!bt.send(command)) {
                     pendingSound.clear()
-                    say("Réglage non envoyé en entier : liaison Bluetooth perdue.")
+                    say(R.string.error_partial)
                     return@launch
                 }
                 delay(if (key == MODE) 400L else 120L)
@@ -348,7 +356,7 @@ class RemoteViewModel(private val app: Application) : AndroidViewModel(app) {
                 throw e
             } catch (_: Exception) {
                 step(IdSet.Ready)
-                say("L'émetteur infrarouge n'a pas répondu.")
+                say(R.string.error_infrared)
             } finally {
                 irBusy.unlock()
             }

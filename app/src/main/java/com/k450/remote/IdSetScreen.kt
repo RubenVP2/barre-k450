@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -34,42 +35,44 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+@Composable
 private fun title(s: IdSet) = when (s) {
-    IdSet.Ready -> "Jumeler le caisson"
-    is IdSet.Arming -> "ID SET dans ${s.seconds} s"
-    IdSet.TurningOff -> "Extinction de la barre…"
-    is IdSet.Holding -> "Envoi de l'ID SET…"
-    IdSet.PoweringOn -> "Rallumage de la barre…"
-    IdSet.ManualHold -> "Maintenez Muet 5 secondes"
-    IdSet.ManualPower -> "Allumez la barre"
-    IdSet.Confirm -> "La LED bleue est-elle fixe ?"
-    IdSet.Linked -> "Caisson jumelé"
-    IdSet.Failed -> "Liaison non établie"
+    IdSet.Ready -> stringResource(R.string.idset_ready)
+    is IdSet.Arming -> stringResource(R.string.idset_arming, s.seconds)
+    IdSet.TurningOff -> stringResource(R.string.idset_turning_off)
+    is IdSet.Holding -> stringResource(R.string.idset_holding)
+    IdSet.PoweringOn -> stringResource(R.string.idset_powering_on)
+    IdSet.ManualHold -> stringResource(R.string.idset_manual_hold)
+    IdSet.ManualPower -> stringResource(R.string.idset_manual_power)
+    IdSet.Confirm -> stringResource(R.string.idset_confirm)
+    IdSet.Linked -> stringResource(R.string.idset_linked)
+    IdSet.Failed -> stringResource(R.string.idset_failed)
 }
 
+@Composable
 private fun body(s: IdSet, state: UiState): List<String> {
     val ir = state.ir != IrSource.NONE
-    val led = "La LED du caisson doit clignoter vite en bleu. Sinon, maintenez 5 secondes le bouton ID SET au dos du caisson."
+    val led = stringResource(R.string.idset_led)
     return when (s) {
         IdSet.Ready -> listOf(
             led,
             when {
-                ir -> "Pointez le téléphone vers la barre. L'app s'occupe du reste en 20 secondes environ."
-                state.link == Link.CONNECTED -> "Ce téléphone n'a pas d'infrarouge : prenez la télécommande Samsung. L'app éteint la barre, puis vous guide."
-                else -> "Ce téléphone n'a pas d'infrarouge : prenez la télécommande Samsung et éteignez la barre."
+                ir -> stringResource(R.string.idset_ready_ir)
+                state.link == Link.CONNECTED -> stringResource(R.string.idset_ready_bt)
+                else -> stringResource(R.string.idset_ready_manual)
             },
         )
-        is IdSet.Arming -> listOf("Pointez le téléphone vers la barre. Elle va s'éteindre, puis se rallumer.")
-        IdSet.TurningOff -> listOf("L'ID SET ne fonctionne que barre en veille.")
-        is IdSet.Holding -> listOf("Gardez le téléphone pointé vers la barre. « ID SET » doit apparaître sur son afficheur.")
-        IdSet.PoweringOn -> listOf("Continuez de viser la barre : elle va chercher le caisson.")
-        IdSet.ManualHold -> listOf("Sur la télécommande Samsung, barre éteinte, jusqu'à voir « ID SET » sur son afficheur.")
-        IdSet.ManualPower -> listOf("Avec le bouton marche, pendant que la LED du caisson clignote.")
-        IdSet.Confirm -> listOf("Regardez le caisson. Elle doit rester allumée sans clignoter.")
-        IdSet.Linked -> listOf("Il devrait maintenant se reconnecter seul quand vous allumez la barre.")
+        is IdSet.Arming -> listOf(stringResource(R.string.idset_arming_body))
+        IdSet.TurningOff -> listOf(stringResource(R.string.idset_turning_off_body))
+        is IdSet.Holding -> listOf(stringResource(R.string.idset_holding_body))
+        IdSet.PoweringOn -> listOf(stringResource(R.string.idset_powering_on_body))
+        IdSet.ManualHold -> listOf(stringResource(R.string.idset_manual_hold_body))
+        IdSet.ManualPower -> listOf(stringResource(R.string.idset_manual_power_body))
+        IdSet.Confirm -> listOf(stringResource(R.string.idset_confirm_body))
+        IdSet.Linked -> listOf(stringResource(R.string.idset_linked_body))
         IdSet.Failed -> listOfNotNull(
-            "Si la barre a affiché MUTE, elle était allumée : éteignez-la d'abord.",
-            if (ir) "Si rien ne s'est affiché, approchez-vous à 1 ou 2 mètres et visez l'afficheur." else null,
+            stringResource(R.string.idset_failed_mute),
+            if (ir) stringResource(R.string.idset_failed_ir) else null,
             led,
         )
     }
@@ -99,7 +102,7 @@ fun IdSetScreen(state: UiState, a: Actions, onClose: () -> Unit) {
             Box(
                 Modifier.align(Alignment.End).padding(end = 6.dp).size(56.dp).clickable(role = Role.Button, onClick = onClose),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.Close, if (s.isRunning) "Annuler" else "Fermer", Modifier.size(28.dp)) }
+            ) { Icon(Icons.Rounded.Close, if (s.isRunning) stringResource(R.string.cancel) else stringResource(R.string.close), Modifier.size(28.dp)) }
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
                     .semantics { liveRegion = LiveRegionMode.Polite },
@@ -108,25 +111,25 @@ fun IdSetScreen(state: UiState, a: Actions, onClose: () -> Unit) {
                 Spacer(Modifier.height(14.dp))
                 body(s, state).forEach { Text(it, Modifier.padding(bottom = 12.dp)) }
                 if (s == IdSet.Ready && state.ir == IrSource.NONE) Text(
-                    "J'ai un adaptateur infrarouge (expérimental)",
+                    stringResource(R.string.ir_adapter),
                     Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = a.useAudioAdapter).padding(vertical = 14.dp),
                     style = MaterialTheme.typography.labelLarge, color = Rose,
                 )
             }
             when (s) {
-                IdSet.Ready -> Slab(if (state.ir == IrSource.NONE) "Me guider" else "Lancer\nID SET", 230.dp, 52, led = true, onClick = a.startIdSet)
-                IdSet.ManualHold -> Slab("ID SET s'affiche", 200.dp, 44, onClick = a.idSetNext)
-                IdSet.ManualPower -> Slab("Elle est allumée", 200.dp, 44, onClick = a.idSetNext)
+                IdSet.Ready -> Slab(if (state.ir == IrSource.NONE) stringResource(R.string.idset_guide) else stringResource(R.string.idset_start), 230.dp, 52, led = true, onClick = a.startIdSet)
+                IdSet.ManualHold -> Slab(stringResource(R.string.idset_shown), 200.dp, 44, onClick = a.idSetNext)
+                IdSet.ManualPower -> Slab(stringResource(R.string.idset_is_on), 200.dp, 44, onClick = a.idSetNext)
                 IdSet.Confirm -> {
-                    Slab("Oui, fixe", 230.dp, 56) { a.idSetResult(true) }
-                    Slab("Non", 150.dp, 44, Raspberry, Cream) { a.idSetResult(false) }
+                    Slab(stringResource(R.string.idset_yes), 230.dp, 56) { a.idSetResult(true) }
+                    Slab(stringResource(R.string.no), 150.dp, 44, Raspberry, Cream) { a.idSetResult(false) }
                 }
-                IdSet.Linked -> Slab("Terminer", 140.dp, 44, onClick = onClose)
-                IdSet.Failed -> Slab("Recommencer", 140.dp, 38, onClick = a.startIdSet)
+                IdSet.Linked -> Slab(stringResource(R.string.done), 140.dp, 44, onClick = onClose)
+                IdSet.Failed -> Slab(stringResource(R.string.retry), 140.dp, 38, onClick = a.startIdSet)
                 else -> Box(
                     Modifier.fillMaxWidth().heightIn(min = 96.dp).clickable(role = Role.Button, onClick = a.cancelIdSet),
                     contentAlignment = Alignment.Center,
-                ) { Text("Annuler", style = MaterialTheme.typography.titleLarge) }
+                ) { Text(stringResource(R.string.cancel), style = MaterialTheme.typography.titleLarge) }
             }
         }
     }

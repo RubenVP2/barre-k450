@@ -3,6 +3,7 @@ package com.k450.remote
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -24,12 +25,18 @@ class PresetTest {
         assertEquals(emptyList<Preset>(), Presets.decode(null))
     }
 
-    @Test fun `noms integres uniques et reserves`() {
-        assertEquals(Presets.builtIn.size, Presets.builtIn.map { it.name.lowercase() }.toSet().size)
-        assertNotNull(Presets.nameError(" FILM ", emptyList()))
+    @Test fun `identifiants integres uniques, noms deja pris refuses`() {
+        assertEquals(Presets.builtIn.size, Presets.builtIn.map { it.name }.toSet().size)
+        assertNotNull(Presets.nameError(" FILM ", listOf("Film")))
         assertNotNull(Presets.nameError(" ", emptyList()))
-        assertNotNull(Presets.nameError("nuit", listOf(b)))
-        assertNull(Presets.nameError("Nuit", emptyList()))
+        assertNull(Presets.nameError("Nuit", listOf("Film")))
+    }
+
+    @Test fun `les presets fournis ne cumulent pas les basses et restent sobres`() = Presets.builtIn.forEach {
+        assertTrue(it.name, it.eq[0] <= 0)
+        assertTrue(it.name, it.eq.max() <= 2)
+        // Le mode Musique ajoute déjà 3 dB à 2 kHz.
+        if (it.mode == SoundMode.MUSIC) assertTrue(it.name, it.eq[3] <= 0 && it.eq[4] <= 0)
     }
 
     @Test fun `les presets personnels survivent au redemarrage`() {

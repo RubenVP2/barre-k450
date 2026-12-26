@@ -48,4 +48,4 @@ keyPassword=…
 
 Every release must use the **same key**, or phones will refuse the update.
 
-To publish, bump `versionCode` and `versionName`, update the changelog, merge, then push a matching tag (`v2.1`). GitHub Actions builds, signs and publishes the APK. It needs these repository secrets: `KEYSTORE_BASE64` (output of `base64 -w0 key.keystore`), `STORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`.
+To publish, bump `versionCode` and `versionName`, update the changelog, merge, then push a matching tag (`v2.1`). GitHub Actions builds, signs and publishes the APK if these repository secrets exist: `KEYSTORE_BASE64` (output of `base64 -w0 key.keystore`), `STORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Without them, attach `Barre-K450.apk` to the release by hand.
